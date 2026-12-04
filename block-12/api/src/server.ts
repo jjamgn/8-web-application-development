@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import dotenv from 'dotenv';
 import { DomainError, LIMITS } from '../../contracts/index.js';
+import type { MessageDto } from '../../contracts/index.js';
 import { Activity } from './activity.js';
 import { createApp } from './app.js';
 import type { AppOptions } from './app.js';
@@ -27,7 +28,21 @@ function finishWithin(task: Promise<unknown>, milliseconds: number): Promise<boo
 export function createChatServer(services: RoleAServices, options: AppOptions & { timing?: RealtimeTiming }) {
   const activity = new Activity();
   const uploads = new UploadGate();
-  const app = createApp(services, options, activity, uploads);
+  // Bounded presentation cache only. Persistent messages remain owned by A unchanged.
+  const authors = new Map<string, string>();
+  const present = (message: MessageDto): MessageDto => {
+    const connectionId = authors.get(message.id);
+    return connectionId ? { ...message, connectionId } : message;
+  };
+  const app = createApp({
+    listRooms: () => services.listRooms(), saveMessage: input => services.saveMessage(input),
+    createImageUploadHandler: () => services.createImageUploadHandler(),
+    createImageMediaHandler: () => services.createImageMediaHandler(),
+    async getHistory(input) {
+      const history = await services.getHistory(input);
+      return { ...history, items: history.items.map(present) };
+    },
+  }, options, activity, uploads);
   let shutdown: Promise<boolean> | undefined;
   const server = createServer({ headersTimeout: 10_000, requestTimeout: 30_000, connectionsCheckingInterval: 1000 }, (req, res) => {
     if (shutdown) {
@@ -39,6 +54,13 @@ export function createChatServer(services: RoleAServices, options: AppOptions & 
     app(req, res);
   });
   const realtime = attachRealtime(server, {
+    decorateMessage(message, connectionId, replayed) {
+      if (!replayed) {
+        authors.set(message.id, connectionId);
+        if (authors.size > 10_000) authors.delete(authors.keys().next().value!);
+      }
+      return present(message);
+    },
     appOrigin: options.appOrigin, saveMessage: input => services.saveMessage(input), activity, timing: options.timing,
   });
 

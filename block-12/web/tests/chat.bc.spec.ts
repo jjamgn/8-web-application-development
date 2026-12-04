@@ -53,8 +53,35 @@ test('B–C: upload multipart, image-only send and media through real B routes',
   expect((await page.request.get(data.image.url)).headers()['content-type']).toContain('image/webp');
 });
 test('B–C: Express serves production build/deep link and preserves API 404',async({page})=>{
-  await enter(page,'BC production','http://127.0.0.1:3003/rooms/web');
+  await enter(page,'BC production','http://127.0.0.1:13003/rooms/web');
   await page.getByRole('textbox',{name:'Nội dung tin nhắn'}).fill('Production bundle qua Express'); await page.getByRole('button',{name:'Gửi tin',exact:true}).click();
   await expect(page.getByText('Đã gửi',{exact:true})).toBeVisible();
-  const response=await page.request.get('http://127.0.0.1:3003/api/missing'); expect(response.status()).toBe(404); expect(response.headers()['content-type']).toContain('application/json');
+  const response=await page.request.get('http://127.0.0.1:13003/api/missing'); expect(response.status()).toBe(404); expect(response.headers()['content-type']).toContain('application/json');
+});
+test('connection colors persist across sends/history; consecutive messages group; different same-name connections do not', async ({ context }) => {
+  const a=await context.newPage(); const b=await context.newPage();
+  await enter(a,'Cùng tên'); await enter(b,'Cùng tên');
+  const prefix=`Color ${Date.now()}`;
+  for(const label of ['one','two']) {
+    await a.getByRole('textbox',{name:'Nội dung tin nhắn'}).fill(`${prefix} ${label}`);
+    await a.getByRole('button',{name:'Gửi tin',exact:true}).click();
+    await expect(a.getByRole('textbox',{name:'Nội dung tin nhắn'})).toBeEmpty();
+  }
+  const one=b.locator('article.message').filter({hasText:`${prefix} one`});
+  const two=b.locator('article.message').filter({hasText:`${prefix} two`});
+  await expect(two).toHaveClass(/grouped/);
+  const id=await one.getAttribute('data-connection-id'); expect(id).toBeTruthy();
+  expect(await two.getAttribute('data-connection-id')).toBe(id);
+  const color=await one.locator('.avatar').evaluate(n=>getComputedStyle(n).backgroundColor);
+  expect(await two.locator('.avatar').evaluate(n=>getComputedStyle(n).backgroundColor)).toBe(color);
+  await expect(two.locator('.message-meta strong')).toHaveCount(0);
+  await b.getByRole('textbox',{name:'Nội dung tin nhắn'}).fill(`${prefix} other`);
+  await b.getByRole('button',{name:'Gửi tin',exact:true}).click();
+  const other=b.locator('article.message').filter({hasText:`${prefix} other`});
+  await expect(other).not.toHaveClass(/grouped/); expect(await other.getAttribute('data-connection-id')).not.toBe(id);
+  await b.screenshot({ path: './test-results/bc/connection-colors.png', fullPage: true });
+  await b.reload(); await enter(b,'Cùng tên');
+  expect(await b.locator('article.message').filter({hasText:`${prefix} one`}).getAttribute('data-connection-id')).toBe(id);
+  await expect(b.locator('.composer-hint')).toHaveCount(0);
+  expect(await b.getByRole('button',{name:'Gửi tin',exact:true}).evaluate(n=>getComputedStyle(n,'::after').content)).toMatch(/^(none|normal|"")$/);
 });

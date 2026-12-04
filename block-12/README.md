@@ -82,3 +82,7 @@ Bằng chứng kiểm thử và phạm vi còn chờ được ghi trong [bàn gi
 ## Ghép B–C khi chưa có A
 
 Đã dùng chung contracts và kiểm thử browser qua HTTP/WebSocket thật của B (không intercept), với tầng dữ liệu/ảnh A giả lập chỉ trong tests. Chạy `npm ci` ở api và web, sau đó tại web chạy `npm run test:e2e:bc`. Bộ test tự mở/dừng cổng 3002/5174/3003; các cổng phải trống. Không dùng harness làm ứng dụng thật hoặc minh chứng lưu bền vững. Xem [báo cáo B–C](docs/evidence/BC-integration.md).
+
+## Màu và nhóm tin theo connection
+
+Màu avatar/tên được tính từ connectionId do server cấp, không đổi theo vị trí tin. Tin liên tiếp cùng connection trong 5 phút được ẩn avatar/tên lặp. Metadata connection được lưu tạm ở server (10.000 tin gần nhất), không thêm cột DB. Tin cũ không còn metadata dùng màu trung tính và không gom theo tên; reconnect có thể đổi màu. Xem bổ sung contract ngày 04/12/2026.

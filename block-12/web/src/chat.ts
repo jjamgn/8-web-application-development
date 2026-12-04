@@ -224,7 +224,7 @@ export class ChatClient {
       }
       const payload: SendPayload = { roomId, clientMessageId: crypto.randomUUID(), displayName: this.name,
         content: { format: 'html', version: 1, body: room.draft }, imageId: room.image?.image.id ?? null };
-      room.attempt = { payload, text, status: 'sending' };
+      room.attempt = { payload, text, status: 'sending', connectionId: this.connectionId };
     }
     const attempt = room.attempt!; attempt.status = 'sending'; attempt.error = undefined; this.error = ''; this.notify();
     try {

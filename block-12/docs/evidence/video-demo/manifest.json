@@ -1,0 +1,44 @@
+[
+  {
+    "video": "01-chat-nhieu-phong-va-dinh-dang-van-ban.mp4",
+    "archive": "01-chat-nhieu-phong-va-dinh-dang-van-ban.zip",
+    "originalBytes": 72250563,
+    "archiveBytes": 12125469,
+    "sha256": "AD4EFFA8C82BAAB2E3FDEC896DD84F1FE6BD2105CF62F87BC79D634E0C6BDA35"
+  },
+  {
+    "video": "02-chat-websocket-network.mp4",
+    "archive": "02-chat-websocket-network.zip",
+    "originalBytes": 30241060,
+    "archiveBytes": 4572290,
+    "sha256": "72A39FD471E44E3FEA30BD288F71A50BB476C0A3C2919AC1D1480EDE468E4E8E"
+  },
+  {
+    "video": "03-upload-anh-va-doi-chieu-du-lieu.mp4",
+    "archive": "03-upload-anh-va-doi-chieu-du-lieu.zip",
+    "originalBytes": 75607301,
+    "archiveBytes": 16068993,
+    "sha256": "496114AD947CDB9D91A92B3A42A637ABC014BF9737DB3C968D8D34602507C5BF"
+  },
+  {
+    "video": "04-reload-va-reconnect.mp4",
+    "archive": "04-reload-va-reconnect.zip",
+    "originalBytes": 55036813,
+    "archiveBytes": 16616792,
+    "sha256": "17C2CBBC87EF8577234B0A0FBD5F13EDC8DC479E53390450F8CDD8E97340DF8C"
+  },
+  {
+    "video": "05-loi-db-chong-gui-trung-va-loc-XSS.mp4",
+    "archive": "05-loi-db-chong-gui-trung-va-loc-XSS.zip",
+    "originalBytes": 26345968,
+    "archiveBytes": 4369398,
+    "sha256": "2610D19838E00E484136D8049B522D3B65101B2734FEA352F3FF2F3BF35CDB0A"
+  },
+  {
+    "video": "06-cac-tinh-nang-khac.mp4",
+    "archive": "06-cac-tinh-nang-khac.zip",
+    "originalBytes": 79902074,
+    "archiveBytes": 10379371,
+    "sha256": "78B7D0D1B84F97C470D2473435E01AF69D8650B88B32343DE858ADBB66968E3D"
+  }
+]

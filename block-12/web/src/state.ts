@@ -1,5 +1,6 @@
 import type { ImageDto, MessageDto, RoomId, SendPayload } from './protocol';
 export type Attempt = {
+  connectionId?: string;
   payload: SendPayload; text: string; status: 'sending' | 'uncertain' | 'error'; error?: string;
 };
 export type DraftImage = { image: ImageDto; preview: string; expiresAt: string };
@@ -16,13 +17,17 @@ export function merge(room: RoomState, messages: MessageDto[], roomId: RoomId): 
   for (const message of messages) {
     if (message.roomId !== roomId) throw new Error('Lịch sử trả về sai phòng.');
     const previous = room.messages.get(message.id);
-    if (previous && JSON.stringify(previous) !== JSON.stringify(message)) throw new Error('Máy chủ thay đổi tin nhắn đã lưu.');
+    if (previous) {
+      const { connectionId: oldConnection, ...oldData } = previous;
+      const { connectionId: newConnection, ...newData } = message;
+      if (JSON.stringify(oldData) !== JSON.stringify(newData) || (oldConnection && newConnection && oldConnection !== newConnection)) throw new Error('Máy chủ thay đổi tin nhắn đã lưu.');
+    }
     for (const existing of room.messages.values()) {
       if (existing.id !== message.id && (existing.seq === message.seq || existing.clientMessageId === message.clientMessageId)) {
         throw new Error('Máy chủ trả về ID hoặc thứ tự tin nhắn mâu thuẫn.');
       }
     }
-    room.messages.set(message.id, message);
+    room.messages.set(message.id, { ...message, ...(message.connectionId || previous?.connectionId ? { connectionId: message.connectionId || previous?.connectionId } : {}) });
   }
 }
 export function ordered(room: RoomState): MessageDto[] {

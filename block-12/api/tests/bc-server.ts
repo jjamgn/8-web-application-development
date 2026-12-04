@@ -57,8 +57,8 @@ const services = {
     };
   },
 };
-const port = production ? 3003 : 3002;
-const appOrigin = production ? 'http://127.0.0.1:3003' : 'http://localhost:5174';
+const port = production ? 13003 : 13002;
+const appOrigin = production ? 'http://127.0.0.1:13003' : 'http://localhost:15174';
 const chat = createChatServer(services, { appOrigin, webDist: production ? resolve('../web/dist') : undefined });
 chat.server.listen(port, '127.0.0.1', () => console.log(`B–C controlled integration: ${port}; A=memory fixture, not production`));
 process.once('SIGTERM', () => void chat.close());

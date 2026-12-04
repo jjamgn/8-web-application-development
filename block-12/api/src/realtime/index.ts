@@ -2,7 +2,7 @@ import type { Server } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer } from 'ws';
 import { LIMITS } from '../../../contracts/index.js';
-import type { RoomId, ServerFrame } from '../../../contracts/index.js';
+import type { RoomId, ServerFrame, MessageDto } from '../../../contracts/index.js';
 import type { Activity } from '../activity.js';
 import type { RoleAServices } from '../role-a.js';
 import { Connection } from './connection.js';
@@ -16,6 +16,7 @@ function reject(socket: Duplex, statusLine: string): void {
 }
 
 export function attachRealtime(server: Server, options: {
+  decorateMessage?: (message: MessageDto, connectionId: string, replayed: boolean) => MessageDto;
   appOrigin: string; saveMessage: RoleAServices['saveMessage']; activity: Activity; timing?: RealtimeTiming;
 }) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: LIMITS.frameBytes, perMessageDeflate: false });
@@ -42,6 +43,7 @@ export function attachRealtime(server: Server, options: {
     const connection = new Connection(socket, {
       activity: options.activity, joinTimeoutMs: options.timing?.joinTimeoutMs ?? 10_000,
       saveMessage: options.saveMessage, move, disconnect: peer => connections.delete(peer), broadcast,
+      decorateMessage: options.decorateMessage,
     });
     connections.add(connection);
     connection.ready();

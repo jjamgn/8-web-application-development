@@ -29,6 +29,7 @@ export type ImageDto = {
   id: string; url: string; mimeType: 'image/webp'; width: number; height: number; bytes: number;
 };
 export type MessageDto = {
+  connectionId?: string; // server-only, transient presentation metadata; not account identity
   id: string; roomId: RoomId; seq: Seq; clientMessageId: string; displayName: string;
   content: Content; image: ImageDto | null; createdAt: string;
 };

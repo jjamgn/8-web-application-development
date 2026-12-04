@@ -571,3 +571,13 @@ Mọi đề nghị mở rộng đăng nhập, chia mảnh, đổi editor/format,
 | --- | --- | --- |
 | 04/12/2026 | Người dùng đồng ý toàn bộ đề xuất D01–D18, gồm SeaweedFS nguyên object, Quill + HTML sanitize và ba vai trò đều lập trình. | APPROVED |
 | 04/12/2026 | Viết contract chi tiết: schema/seq transaction, HTTP/WS, catch-up watermark, ảnh/cleanup, interface và ma trận E01–E26. | Đặc tả triển khai theo baseline đã duyệt; chưa có kết quả chạy ứng dụng. |
+
+## Bổ sung đã duyệt — màu connection và giao diện chat (04/12/2026)
+
+Theo yêu cầu người dùng: màu avatar/tên tính cố định từ connectionId do server cấp, không random theo từng tin hoặc theo vị trí DOM. Cùng connection giữ màu qua nhiều tin; reconnect tạo connection mới có thể đổi màu. Bổ sung `connectionId?: string` vào MessageDto, chỉ do B gắn sau commit; client không gửi field này trong message:send, không dùng như identity/quyền người dùng.
+
+Đây là metadata hiển thị tạm thời, không đổi schema/migration A. B giữ map message.id → connectionId của lượt commit gốc trong memory process, tối đa 10.000 tin gần nhất; ack/event/history dùng cùng map. Replay không gán lại tác giả theo connection retry. Restart/cache eviction làm mất metadata; tin không rõ connection dùng màu trung tính và không gom theo tên. C giữ metadata đã biết khi history trả thiếu nó; dữ liệu nghiệp vụ canonical vẫn phải bất biến.
+
+Gom tin canonical liền seq, cùng phòng/connection/tên, cách nhau không quá 5 phút. Chỉ tin đầu nhóm hiện avatar/tên, từng tin vẫn giữ thời gian/nội dung/ảnh/trạng thái. Không gom attempt chưa xác nhận hoặc hai connection trùng tên. Màu có thể trùng trong bảng màu giới hạn; tên vẫn hiển thị ở đầu nhóm.
+
+Bỏ mũi tên trang trí trên “Gửi tin” và “Vào phòng chat”; bỏ hai câu hướng dẫn composer và giải thích dưới form tên theo yêu cầu. Phím tắt, validation/error upload và tài liệu giới hạn vẫn hoạt động. Không thêm tài khoản, senderId bền vững hoặc sessionStorage.

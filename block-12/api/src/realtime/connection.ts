@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import WebSocket from 'ws';
 import type { RawData } from 'ws';
 import { DomainError, isUuid, readClientFrame, readJoinPayload, readLeavePayload, ROOMS } from '../../../contracts/index.js';
-import type { ClientFrame, JoinPayload, RoomId, ServerFrame } from '../../../contracts/index.js';
+import type { ClientFrame, JoinPayload, RoomId, ServerFrame, MessageDto } from '../../../contracts/index.js';
 import type { Activity } from '../activity.js';
 import { prepareMessage } from '../content/prepare-message.js';
 import { asDomainError } from '../errors.js';
@@ -14,6 +14,7 @@ const BUFFER_LIMIT = 1024 * 1024;
 const MINUTE_MS = 60_000;
 
 type ConnectionOptions = {
+  decorateMessage?: (message: MessageDto, connectionId: string, replayed: boolean) => MessageDto;
   activity: Activity;
   joinTimeoutMs: number;
   saveMessage: RoleAServices['saveMessage'];
@@ -168,7 +169,8 @@ export class Connection {
     const membership = this.#membership;
     if (!membership) throw new DomainError('NOT_JOINED');
     const prepared = prepareMessage(payload, membership);
-    const saved = await this.options.saveMessage(prepared);
+    const result = await this.options.saveMessage(prepared);
+    const saved = { ...result, message: this.options.decorateMessage?.(result.message, this.id, result.replayed) ?? result.message };
     if (saved.message.roomId !== membership.roomId) throw new DomainError('INTERNAL_ERROR');
     try {
       this.send({ v: 1, type: 'ack', requestId, data: saved });

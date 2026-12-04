@@ -12,3 +12,7 @@ Tài liệu contract do agent viết trong lượt trước theo quyết định
 ## Ghép B–C — 04/12/2026
 
 Codex theo yêu cầu người dùng: chuyển frontend sang DTO/limits/validation dùng chung B, mở Vite fs allow cho contracts; viết test harness `api/tests/bc-server.ts` và Playwright `chat.bc.spec.ts` qua server B thật với A giả lập. Đã chạy build B/C, 23 backend tests, 5 state tests, 13 frontend tests và 4 integration tests. Không thay runtime A/DB/storage, không tuyên bố live hoặc người thật đã tự rà soát; xem evidence/BC-integration.md.
+
+## Connection UI — 04/12/2026
+
+Codex theo yêu cầu người dùng sửa màu theo connection server, gom nhóm canonical liền nhau và bỏ icon/câu hướng dẫn đã chỉ định. Không sửa DB/Prisma hay credential. Kiểm chứng: API build + 33 unit/integration tests, web build + 7 state tests + 13 browser regression + 5 B–C browser tests đạt. Server ứng dụng đang chạy được giữ nguyên; test dùng các cổng riêng (15174/13002/13003 và 15175). Connection là metadata hiển thị tạm, không phải tài khoản. Raw results: evidence/connection-ui-results.json và evidence/connection-ui-frontend-results.json.
