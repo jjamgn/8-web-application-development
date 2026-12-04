@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-Hiện mới có phần C. Không dùng mock để quay video như một sản phẩm có DB/storage thật. Các bước dưới là quy trình cần thực hiện sau khi ghép A/B; chưa có video live hoặc xác nhận kiểm thử thủ công của nhóm.
+Đã có phần HTTP/WebSocket của B và frontend của C. Demo này cần runtime A cùng PostgreSQL và SeaweedFS của Block 12. Video live và kiểm thử thủ công của nhóm còn chờ môi trường tích hợp.
 
 ## Chuẩn bị khi A/B sẵn sàng
 

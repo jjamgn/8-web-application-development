@@ -1,0 +1,43 @@
+{
+  "name": "block12-chat-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "tsx watch --include src/services/runtime.ts src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/api/src/server.js",
+    "test": "node scripts/run-tests.mjs",
+    "test:live": "tsx --test tests/live.integration.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
+    "storage:check": "tsx --env-file-if-exists=.env scripts/storage-check.ts",
+    "storage:cleanup": "tsx --env-file-if-exists=.env scripts/storage-cleanup.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1178.0",
+    "@prisma/client": "6.12.0",
+    "busboy": "1.6.0",
+    "dotenv": "17.4.2",
+    "express": "5.3.0",
+    "htmlparser2": "10.1.0",
+    "sanitize-html": "2.18.2",
+    "sharp": "0.35.5",
+    "ws": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/busboy": "1.5.5",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "@types/sanitize-html": "2.16.2",
+    "@types/supertest": "6.0.3",
+    "@types/ws": "8.18.2",
+    "prisma": "6.12.0",
+    "supertest": "7.3.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}
