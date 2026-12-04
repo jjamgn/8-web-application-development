@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "strict": true, "esModuleInterop": true, "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true, "noEmit": true, "types": ["node"]
+  },
+  "include": ["../../src/services/**/*.ts", "../../src/repositories/**/*.ts", "../../src/images/**/*.ts", "../../src/storage/**/*.ts", "../../prisma/**/*.ts", "../../scripts/role-a-*.mts", "./**/*.ts"]
+}

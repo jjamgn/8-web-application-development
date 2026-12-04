@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ImageStatus {
+  UNATTACHED
+  ATTACHED
+  DELETING
+}
+
+model Room {
+  id        String    @id
+  name      String
+  lastSeq   BigInt    @default(0)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  messages  Message[]
+}
+
+model Message {
+  id              String   @id @default(uuid()) @db.Uuid
+  roomId          String
+  seq             BigInt
+  clientMessageId String   @unique @db.Uuid
+  displayName     String   @db.VarChar(50)
+  format          String   @default("html")
+  version         Int      @default(1)
+  body            String   @db.Text
+  requestHash     String   @db.Char(64)
+  imageId         String?  @unique @db.Uuid
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+  room            Room     @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  image           Image?   @relation(fields: [imageId], references: [id], onDelete: Restrict)
+
+  @@unique([roomId, seq])
+}
+
+model Image {
+  id             String      @id @default(uuid()) @db.Uuid
+  storageKey     String      @unique
+  status         ImageStatus @default(UNATTACHED)
+  mimeType       String      @default("image/webp")
+  width          Int
+  height         Int
+  bytes          Int
+  sha256         String      @db.Char(64)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  attachedAt     DateTime?   @db.Timestamptz(3)
+  deleteAttempts Int         @default(0)
+  nextDeleteAt   DateTime?   @db.Timestamptz(3)
+  message        Message?
+
+  @@index([status, createdAt])
+  @@index([status, nextDeleteAt])
+}
