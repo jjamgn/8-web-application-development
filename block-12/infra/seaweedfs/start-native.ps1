@@ -10,8 +10,23 @@ $ErrorActionPreference = 'Stop'
 $blockRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 if (-not $DataDirectory) { $DataDirectory = Join-Path $blockRoot '.runtime/seaweedfs' }
 $WeedExe = (Resolve-Path -LiteralPath $WeedExe).Path
-$version = (& $WeedExe version 2>&1 | Out-String)
-if ($LASTEXITCODE -ne 0 -or $version -notmatch '\b4\.55\b') { throw 'Use the pinned SeaweedFS 4.55 binary.' }
+# Windows PowerShell 5 turns redirected native stderr into NativeCommandError.
+# SeaweedFS writes version output to stderr; capture both streams directly.
+$versionProcess = New-Object System.Diagnostics.Process
+$versionProcess.StartInfo.FileName = $WeedExe
+$versionProcess.StartInfo.Arguments = 'version'
+$versionProcess.StartInfo.UseShellExecute = $false
+$versionProcess.StartInfo.CreateNoWindow = $true
+$versionProcess.StartInfo.RedirectStandardOutput = $true
+$versionProcess.StartInfo.RedirectStandardError = $true
+try {
+    [void]$versionProcess.Start()
+    $stdout = $versionProcess.StandardOutput.ReadToEndAsync()
+    $stderr = $versionProcess.StandardError.ReadToEndAsync()
+    $versionProcess.WaitForExit()
+    $version = $stdout.Result + $stderr.Result
+    if ($versionProcess.ExitCode -ne 0 -or $version -notmatch '\b4\.55\b') { throw 'Use the pinned SeaweedFS 4.55 binary.' }
+} finally { $versionProcess.Dispose() }
 $envFile = Join-Path $PSScriptRoot '.env'
 if (-not (Test-Path -LiteralPath $envFile)) { throw 'Copy .env.example to .env and configure separate Block 12 credentials.' }
 $settings = @{}

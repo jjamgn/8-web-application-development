@@ -13,11 +13,11 @@ function App() {
   const [name, setName] = useState(''); const [error, setError] = useState('');
   const [client, setClient] = useState<ChatClient | null>(null);
   if (!client) return <main className="welcome">
-    <div className="welcome-story"><span className="eyebrow">BLOCK 12 · REALTIME CHAT</span><h1>Một nơi để<br />cùng trò chuyện.</h1><p>Chia sẻ ý tưởng, gửi một tấm ảnh và tiếp nối cuộc hội thoại trong phòng của bạn.</p><div className="welcome-mark" aria-hidden="true">#</div></div>
+    <div className="welcome-story"><span className="eyebrow">PHÒNG CHUNG · GOOD VIBES ONLY</span><div className="story-sticker" aria-hidden="true">say heyyy! ✦</div><h1>Chuyện nhỏ.<br />Niềm vui <em>to.</em></h1><p>Một góc nhỏ cho hội bạn. Thả một lời chào, khoe một tấm ảnh, kể nhau nghe chuyện hôm nay.</p><div className="story-tags"><span>✳ Tám chuyện</span><span>♡ Chia sẻ</span><span>↗ Kết nối</span></div><div className="welcome-mark" aria-hidden="true">☺</div><span className="story-footnote">Cứ là bạn thôi. Câu chuyện còn lại để chúng mình.</span></div>
     <form className="welcome-form" onSubmit={event => { event.preventDefault(); try { const normalized = normalizeName(name); const chat = new ChatClient(normalized, roomPath()); history.replaceState(null, '', `/rooms/${chat.roomId}`); setClient(chat); } catch (e) { setError((e as Error).message); } }}>
-      <span className="brand">phòng chung<span> /</span></span><h2>Bắt đầu cuộc trò chuyện</h2><p>Chọn một tên để mọi người nhận ra bạn.</p>
+      <span className="brand"><span className="brand-icon" aria-hidden="true">✳</span> phòng chung<span>®</span></span><span className="form-badge">HỘI MÌNH Ở ĐÂY NÈ</span><h2>Bạn tên gì thế?</h2><p>Đặt một cái tên xinh, rồi vào tám thôi.</p>
       <label htmlFor="display-name">Tên hiển thị</label><input id="display-name" autoComplete="nickname" value={name} onChange={e => setName(e.target.value)} aria-describedby="name-note name-error" autoFocus />
-      <p id="name-error" role="alert">{error}</p><button className="primary" type="submit">Vào phòng chat</button>
+      <p id="name-error" role="alert">{error}</p><button className="primary" type="submit">Vào phòng chat <span aria-hidden="true">↗</span></button>
       <p id="name-note" className="note">Không cần tài khoản. Tên hiển thị có thể trùng nhau và không xác thực danh tính. Draft chỉ giữ trong tab này.</p>
     </form>
   </main>;
@@ -42,12 +42,12 @@ function Chat({ client, onExit }: { client: ChatClient; onExit: () => void }) {
   const blocked = !!room.attempt;
   const pendingStatus = room.attempt?.status === 'sending' ? 'Đang gửi' : room.attempt?.status === 'uncertain' ? 'Chưa xác nhận' : 'Lỗi';
   return <div className="workspace">
-    <aside className="sidebar"><a className="brand" href="/" onClick={e => { e.preventDefault(); onExit(); }}>phòng chung<span> /</span></a><p className="eyebrow">KHÔNG GIAN TRÒ CHUYỆN</p>
+    <aside className="sidebar"><a className="brand" href="/" onClick={e => { e.preventDefault(); onExit(); }}><span className="brand-icon" aria-hidden="true">✳</span> phòng chung<span>®</span></a><p className="eyebrow">GÓC TÁM CHUYỆN</p>
       <nav aria-label="Phòng chat">{(['chung', 'web'] as const).map(id => <button key={id} aria-current={roomId === id ? 'page' : undefined} onClick={() => client.selectRoom(id)}><span className="hash">#</span><span>{client.roomList.find(r => r.id === id)?.name || (id === 'chung' ? 'Chung' : 'Web')}</span>{id === roomId && <span className="room-mark" aria-hidden="true" />}</button>)}</nav>
-      <p className="sidebar-note">Hai phòng công khai.<br />Mỗi câu chuyện có lịch sử riêng.</p>
+      <div className="sidebar-note"><span className="note-star" aria-hidden="true">✦</span><strong>Ít ngại ngùng,<br />nhiều chuyện vui.</strong><p>Hai phòng công khai.<br />Cứ thoải mái là chính mình.</p><span className="note-smile" aria-hidden="true">☺</span></div>
       <div className="identity"><div className="avatar">{[...client.name][0].toUpperCase()}</div><div><strong>{client.name}</strong><span>Tên hiển thị tự chọn</span></div><button aria-label="Rời ứng dụng" onClick={onExit}>Thoát</button></div>
     </aside>
-    <main className="chat-panel"><header className="chat-header"><div><span className="eyebrow">PHÒNG CHAT</span><h1><span>#</span> {roomId === 'chung' ? 'Chung' : 'Web'}</h1></div><span className={`connection ${client.phase}`} role="status">{labels[client.phase]}</span></header>
+    <main className="chat-panel"><header className="chat-header"><div className="room-heading"><span className="room-icon" aria-hidden="true">{roomId === 'chung' ? '☺' : '⌘'}</span><div><span className="eyebrow">{roomId === 'chung' ? 'CHUYỆN GÌ CŨNG KỂ' : 'CÙNG NHAU BUILD ĐIỀU HAY'}</span><h1><span>#</span> {roomId === 'chung' ? 'Chung' : 'Web'}</h1></div></div><span className={`connection ${client.phase}`} role="status">{labels[client.phase]}</span></header>
       {client.error && <div className="banner" role="alert">{client.error} <button onClick={() => void client.join()}>Thử kết nối và đồng bộ lại</button></div>}
       <div className="timeline" ref={viewport} onScroll={() => { const v = viewport.current!; atBottom.current = v.scrollHeight - v.scrollTop - v.clientHeight < 80; if (atBottom.current) setUnread(false); }} aria-label="Lịch sử tin nhắn" tabIndex={0}>
         {room.older && <button className="load-older" disabled={room.loadingOlder} onClick={() => { const v = viewport.current!; prepend.current = { height: v.scrollHeight, top: v.scrollTop }; void client.loadOlder(); }}>{room.loadingOlder ? 'Đang tải…' : 'Tải tin cũ'}</button>}
@@ -66,7 +66,7 @@ function Chat({ client, onExit }: { client: ChatClient; onExit: () => void }) {
         {room.uploadError && <p className="error" role="alert">{room.uploadError}</p>}
         {room.image && <div className="image-preview"><img src={room.image.preview} alt="Ảnh đang soạn" /><span>1 ảnh đính kèm</span><button disabled={blocked || room.uploading} onClick={() => client.removeImage(roomId)}>Gỡ ảnh</button></div>}
         <Editor key={roomId} value={room.draft} disabled={blocked} onChange={html => client.setDraft(roomId, html)} onSend={() => { bottom(); void client.send(roomId); }} />
-        <div className="composer-footer"><label className={`file-button ${blocked || room.uploading ? 'disabled' : ''}`}>＋ <span>{room.uploading ? 'Đang tải ảnh…' : 'Đính kèm ảnh'}</span><input type="file" accept="image/jpeg,image/png" aria-label="Đính kèm ảnh" disabled={blocked || room.uploading} onChange={e => { const file = e.target.files?.[0]; if (file) void client.upload(roomId, file); e.target.value = ''; }} /></label><span className="byte-count">{bytes(room.draft).toLocaleString('vi-VN')} / {BODY_LIMIT.toLocaleString('vi-VN')} bytes</span><button className="primary send" disabled={client.phase !== 'connected' || blocked || room.uploading} onClick={() => { bottom(); void client.send(roomId); }}>Gửi tin</button></div>
+        <div className="composer-footer"><label className={`file-button ${blocked || room.uploading ? 'disabled' : ''}`}>＋ <span>{room.uploading ? 'Đang tải ảnh…' : 'Đính kèm ảnh'}</span><input type="file" accept="image/jpeg,image/png" aria-label="Đính kèm ảnh" disabled={blocked || room.uploading} onChange={e => { const file = e.target.files?.[0]; if (file) void client.upload(roomId, file); e.target.value = ''; }} /></label><span className="byte-count">{bytes(room.draft).toLocaleString('vi-VN')} / {BODY_LIMIT.toLocaleString('vi-VN')} bytes</span><button className="primary send" aria-label="Gửi tin" disabled={client.phase !== 'connected' || blocked || room.uploading} onClick={() => { bottom(); void client.send(roomId); }}>Gửi tin</button></div>
         <p className="composer-hint">Ctrl / ⌘ + Enter để gửi · JPEG, PNG tối đa 5 MiB · Draft mất khi tải lại trang</p>
       </section>
     </main>

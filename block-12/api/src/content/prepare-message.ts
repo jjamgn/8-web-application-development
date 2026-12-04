@@ -3,6 +3,7 @@ import { Parser } from 'htmlparser2';
 import sanitizeHtml from 'sanitize-html';
 import { DomainError, hasVisibleText, LIMITS, readSendPayload } from '../../../contracts/index.js';
 import type { PreparedMessage } from '../role-a.js';
+import { requireAppropriateText } from './moderation.js';
 
 function keepAbsoluteLink(_tag: string, attrs: Record<string, string>) {
   const href = attrs.href?.trim();
@@ -38,9 +39,16 @@ export function prepareMessage(payload: unknown, membership: { roomId: string; d
   requireContentSize(sanitized);
 
   let hasText = false;
-  const parser = new Parser({ ontext: text => { hasText ||= hasVisibleText(text); } });
+  let visibleText = '';
+  const blockTags = new Set(['p', 'br', 'ul', 'ol', 'li']);
+  const parser = new Parser({
+    ontext: text => { hasText ||= hasVisibleText(text); visibleText += text; },
+    onopentag: tag => { if (blockTags.has(tag)) visibleText += ' '; },
+    onclosetag: tag => { if (blockTags.has(tag)) visibleText += ' '; },
+  });
   parser.end(sanitized);
   if (!hasText && input.imageId === null) throw new DomainError('EMPTY_MESSAGE');
+  requireAppropriateText(visibleText);
 
   const fingerprint = [input.roomId, input.displayName, format, version, originalBody, input.imageId];
   const requestHash = createHash('sha256').update(JSON.stringify(fingerprint), 'utf8').digest('hex');

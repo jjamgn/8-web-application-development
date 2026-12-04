@@ -17,6 +17,7 @@ export const ERROR_DEFINITIONS = {
   REQUEST_TOO_LARGE: [413, false, 'Yêu cầu vượt giới hạn dung lượng.'],
   UNSUPPORTED_IMAGE_TYPE: [415, false, 'Chỉ chấp nhận ảnh JPEG hoặc PNG tĩnh.'],
   EMPTY_MESSAGE: [422, false, 'Tin nhắn cần có chữ hoặc ảnh.'],
+  CONTENT_BLOCKED: [422, false, 'Tin nhắn có từ ngữ thô tục hoặc đe dọa bạo lực. Hãy sửa nội dung trước khi gửi.'],
   INVALID_IMAGE: [422, false, 'Không thể đọc tệp ảnh.'],
   IMAGE_DIMENSIONS_EXCEEDED: [422, false, 'Ảnh vượt giới hạn kích thước.'],
   UNSUPPORTED_CONTENT_VERSION: [422, false, 'Định dạng hoặc phiên bản nội dung chưa được hỗ trợ.'],

@@ -233,6 +233,26 @@ test('E12/E13: raw WS returns canonical content and enforces the exact reassembl
   assert.equal((await closed)[0], 1009);
 });
 
+test('moderation rejects raw WS before persistence/broadcast and allows a corrected message', async t => {
+  const store = memoryServices();
+  let writes = 0;
+  const fixture = await startFixture(t, { ...store, async saveMessage(input) { writes++; return store.saveMessage(input); } });
+  const sender = await fixture.connect();
+  const reader = await fixture.connect();
+  await sender.join(); await reader.join();
+  for (const body of ['địt mẹ', '<strong>tao se giet</strong> may', 'con mèo này đã giết hết mấy con cá', 'g.i.e.t']) {
+    expectError(await sender.request('message:send', messagePayload({ content: { format: 'html', version: 1, body } })), 'CONTENT_BLOCKED');
+  }
+  assert.equal(writes, 0);
+  assert.equal(reader.events().length, 0);
+  const response = await fetch(fixture.http + '/api/rooms/chung/messages');
+  const history = await response.json() as HttpResult<HistoryData>;
+  assert.ok(history.ok); assert.equal(history.data.items.length, 0);
+  const result = expectSaved(await sender.request('message:send', messagePayload({ content: { format: 'html', version: 1, body: '<p>Mình sửa lại lời nhắn nhé.</p>' } })));
+  assert.equal(result.message.seq, '1');
+  assert.equal(writes, 1);
+});
+
 test('E23: bad upgrade origins, binary and malformed envelopes are rejected', async t => {
   const fixture = await startFixture(t);
   for (const [address, browserOrigin, status] of [
