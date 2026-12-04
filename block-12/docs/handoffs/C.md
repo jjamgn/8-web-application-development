@@ -29,7 +29,9 @@ Trong `web/`: `npm ci`, `npm run dev` (5174), `npm run build`, `npm test`, `npm 
 2. imageId/null đi trong message:send; `MessageDto.image` canonical do server trả. Không gửi tên file/storageKey/bytes ảnh qua WS.
 3. Lịch sử recent 50, older beforeSeq, afterSeq/throughSeq để catch-up >50. Không có API auth/room management.
 
-## Những việc còn chờ, không được ghi PASS
+## Những việc còn chờ tại thời điểm bàn giao C ban đầu
+
+**Cập nhật ghép 04/12/2026:** A/B đã có source và runtime nối vào server. Trạng thái DB/storage/production HTTP/WS hiện hành nằm trong [báo cáo tích hợp](../evidence/integration.md). Các giới hạn dưới đây ghi snapshot C trước tích hợp; vẫn chưa thay xác nhận browser/LAN/video của người thật.
 
 - Toàn bộ test DB/SeaweedFS/transaction/sanitize server/decoder/cleanup/restart thuộc A/B và nghiệm thu live; chưa có source A/B hoặc cấu hình môi trường Block 12.
 - Live smoke đã cung cấp, chưa thực thi với backend thật; chạy mặc định skip có lý do. Không tạo secret/DB/bucket hoặc dùng DB block cũ.

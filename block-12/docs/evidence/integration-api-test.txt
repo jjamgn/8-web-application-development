@@ -1,0 +1,41 @@
+
+> block12-chat-api@1.0.0 test
+> node scripts/run-tests.mjs
+
+✔ rich HTML is canonical and the fingerprint uses the original body (48.933ms)
+✔ sanitizer removes disallowed elements, attributes and URL schemes (5.4389ms)
+✔ text or image is required after decoding entities and removing invisible characters (15.5271ms)
+✔ HTML limits count UTF-8 before and after sanitizing (42.3541ms)
+✔ BUG-002: canonical HTML removes NUL while the fingerprint retains the original input (3.47ms)
+✔ shared schemas normalize NFC names and compare the full PostgreSQL cursor range (5.1488ms)
+✔ HTTP health, room listing and history validation preserve the wire contract (688.1622ms)
+✔ E21/E25: media GET/HEAD, controlled errors and production deep links (529.4273ms)
+✔ upload requires the configured Origin and rejects the 31st attempt per IP (668.3064ms)
+✔ upload pipeline caps active and queued work and releases a slot on failure (132.3044ms)
+✔ configuration restricts Origin and rejects public staging without exposing credentials (34.5048ms)
+✔ E22: uncertain room dispatch closes that room and HTTP recovers the commit (539.3644ms)
+✔ E23: the 201st concurrent connection is rejected before upgrade (1234.372ms)
+✔ E23: send over the socket buffer cap closes 1013 without a silent drop (2.8401ms)
+✔ E02/E03: room isolation, invalid joins, name checks and idempotent leave (394.4192ms)
+✔ E04/E08: wait for the write, keep join behind it, and contain DB errors (96.3387ms)
+✔ E05/E06: concurrent retry, lost ack after a disconnect, and conflict produce one event per commit (110.859ms)
+✔ E07/E10: concurrently committed messages can arrive out of order while history remains ordered (234.5684ms)
+✔ E09/E22: reconnect catch-up crosses three pages and retains the first watermark (786.0823ms)
+✔ E12/E13: raw WS returns canonical content and enforces the exact reassembled UTF-8 frame limit (86.2988ms)
+✔ E23: bad upgrade origins, binary and malformed envelopes are rejected (67.7455ms)
+✔ E23: join timeout, missing pong and shutdown have the specified close behavior (337.1722ms)
+✔ E23: request budgets count attempts and a full queue closes only that connection (282.9862ms)
+✔ PNG alpha, no upscaling, a single metadata-free WebP with hash (290.6121ms)
+✔ EXIF orientation is applied before fit-inside resize; GPS/metadata discarded (1879.2452ms)
+✔ 40M pixels accepted, larger header rejected before full decode (4982.0901ms)
+✔ fake signatures, unsupported formats, broken pixels and APNG are rejected (319.6184ms)
+✔ pipeline semaphore: 2 running + 4 queued, aborted waiter removed, releases idempotent (4.5096ms)
+✔ staging cleanup removes only old ownerless folders, retains live request markers (83.7091ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31864.1103

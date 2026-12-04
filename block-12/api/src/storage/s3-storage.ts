@@ -4,7 +4,7 @@ import { DomainError } from '../services/errors.js';
 import { IMAGE_KEY } from '../services/types.js';
 import type { ObjectStorage, StoredObject, ObjectEntry } from './types.js';
 
-export type S3Config = { endpoint: string; region: string; bucket: string; accessKeyId: string; secretAccessKey: string; forcePathStyle: boolean };
+export type S3Config = { endpoint: string; region: string; bucket: string; accessKeyId: string; secretAccessKey: string; forcePathStyle: boolean; connectTimeoutMs?: number; requestTimeoutMs?: number };
 export function storageConfigFromEnv(env: NodeJS.ProcessEnv = process.env): S3Config {
   const required = (key: string) => { const value = env[key]?.trim(); if (!value || value === 'CHANGE_ME') throw new Error(`Configure ${key}`); return value; };
   const endpoint = required('S3_ENDPOINT'), url = new URL(endpoint);
@@ -24,7 +24,7 @@ export class S3ObjectStorage implements ObjectStorage {
   private readonly client: S3Client;
   constructor(private readonly config: S3Config) {
     this.client = new S3Client({ ...config, credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
-      maxAttempts: 2, requestHandler: { connectionTimeout: 3000, requestTimeout: 15_000 },
+      maxAttempts: 2, requestHandler: { connectionTimeout: config.connectTimeoutMs ?? 3000, requestTimeout: config.requestTimeoutMs ?? 15_000 },
       requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
   }
   async put(key: string, file: string, bytes: number, sha256: string, signal?: AbortSignal) {

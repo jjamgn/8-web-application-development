@@ -1,0 +1,90 @@
+Starting isolated PostgreSQL 17.12 fixture (no existing DB credentials).
+Prisma schema loaded from api\prisma\schema.prisma
+The schema at api\prisma\schema.prisma is valid 🚀
+┌─────────────────────────────────────────────────────────┐
+│  Update available 6.12.0 -> 8.0.0-rc.39                 │
+│                                                         │
+│  This is a major update - please follow the guide at    │
+│  https://pris.ly/d/major-version-upgrade                │
+│                                                         │
+│  Run the following to update                            │
+│    npm i --save-dev prisma@latest                       │
+│    npm i @prisma/client@latest                          │
+└─────────────────────────────────────────────────────────┘
+Prisma schema loaded from api\prisma\schema.prisma
+Datasource "db": PostgreSQL database "block12_a_test_b435937e1bb749aeb105fc9c0edcb8a2", schema "public" at "127.0.0.1:55432"
+
+1 migration found in prisma/migrations
+
+Applying migration `202612040001_chat`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 202612040001_chat/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+✔ E01: real PostgreSQL migration/seed idempotency preserves messages and lastSeq (5219.1209ms)
+✔ E05/E07: 20 simultaneous sends, concurrent duplicate, different payload conflict (1550.6427ms)
+✔ global UUID race across rooms returns one success and conflict, no consumed loser seq (312.4842ms)
+✔ E04: failed insert rolls back room counter and image claim; no success result (133.3607ms)
+✔ E18: one image claimed by two rooms, replay skips claim, exact TTL expired (138.2891ms)
+✔ E09: 125 messages, older pages, catch-up through pinned watermark while new messages commit (4549.1968ms)
+✔ cursor validation and BigInt serialization beyond Number.MAX_SAFE_INTEGER (134.4032ms)
+✔ snapshot does not publish a room watermark from an uncommitted transaction (140.6124ms)
+✔ E19: dry-run, delete retry/backoff, attached protection, old orphan cleanup (578.3214ms)
+✔ E19: CLI/worker advisory lock excludes concurrent cleanup (36.0216ms)
+✔ E19: attach/cleanup row claims are mutually exclusive under concurrent transactions (105.1403ms)
+✔ regression: a later staging failure cannot roll a committed delete claim back to attachable (109.1634ms)
+✔ E14/E21: upload uses decoded format, media private until attached, HEAD/GET hash and corrupt storage (937.0398ms)
+✔ E15/E16: multipart rejection, exact 5 MiB accepted and +1 rejected, staging/object compensation (1208.9811ms)
+✔ E16: actual streaming request bytes at 6 MiB and +1 without Content-Length (806.2753ms)
+✔ upload compensation distinguishes confirmed failure from ambiguous DB commit (822.0663ms)
+✔ aborted multipart leaves no published image/object or active staging (152.265ms)
+✔ PNG alpha, no upscaling, a single metadata-free WebP with hash (284.1776ms)
+✔ EXIF orientation is applied before fit-inside resize; GPS/metadata discarded (1610.353ms)
+✔ 40M pixels accepted, larger header rejected before full decode (4546.8237ms)
+✔ fake signatures, unsupported formats, broken pixels and APNG are rejected (333.755ms)
+✔ pipeline semaphore: 2 running + 4 queued, aborted waiter removed, releases idempotent (4.7549ms)
+✔ staging cleanup removes only old ownerless folders, retains live request markers (77.9083ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31022.039
+{"bucket":"block12-test-ddfb4400-21d0-4990-9be1-7a115d576865","check":"PASS","putGetHash":"PASS","anonymous":403}
+✔ REAL PostgreSQL + SeaweedFS: upload → attach → HTTP media/hash → private S3 → persistence fixture (2288.1965ms)
+✔ REAL SeaweedFS cleanup: TTL clock injection removes expired unattached/object orphan; attached image survives (669.4981ms)
+✔ REAL network fault: unavailable S3 yields 503/no-store without local fallback (140.7903ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8791.4091
+✔ live PostgreSQL and SeaweedFS via production HTTP/WS composition (4556.3075ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10035.0168
+Restarting PostgreSQL and SeaweedFS on the same data directories.
+✔ REAL restart: same message ID/seq, image hash and UUID replay after DB/storage/application process restart (966.9416ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5091.5917
+A verification completed. Disposable fixture data retained privately under .verification/.

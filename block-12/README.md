@@ -1,6 +1,23 @@
 # Block 12 — Realtime Chat Room
 
-Ứng dụng chat hai phòng theo [contract đã duyệt](BLOCK12_CONTRACT.md). **Đã có frontend Role C và HTTP/WebSocket Role B.** Khởi động ứng dụng đầy đủ cần runtime Role A cho PostgreSQL và SeaweedFS. Khi backend chưa chạy, frontend hiện lỗi kết nối và khóa gửi.
+Ứng dụng chat hai phòng theo [contract đã duyệt](BLOCK12_CONTRACT.md). **Đã ghép runtime dữ liệu/ảnh A, HTTP/WebSocket B và frontend C.** PostgreSQL và SeaweedFS dùng dữ liệu/bucket riêng cho Block 12. Khi backend chưa chạy, frontend hiện lỗi kết nối và khóa gửi.
+
+## Chạy backend và dữ liệu
+
+Yêu cầu Node >=22.12. Tại `block-12/api/`, copy `.env.example` thành `.env` và điền PostgreSQL/bucket/key riêng; không dùng credential block cũ. Chạy SeaweedFS theo [hướng dẫn A](infra/seaweedfs/README.md), giữ nguyên data directory qua restart.
+
+```powershell
+npm ci
+npm run db:generate
+npm run db:migrate
+npm run db:seed
+npm run storage:check
+npm run dev
+```
+
+Backend mặc định 127.0.0.1:3002; APP_ORIGIN localhost dev là `http://localhost:5174`. Seed chỉ upsert tên hai phòng và giữ lịch sử/counter. Không dùng migrate reset cho DB đã có dữ liệu. `UPLOAD_TMP_DIR` là đường dẫn private ngoài web/dist; cleanup cần pool DB ít nhất hai connection. `npm run storage:cleanup -- --dry-run` thống kê trước khi chạy `npm run storage:cleanup`; server có lịch cleanup 10 phút, CLI dùng cùng advisory lock.
+
+Production: build frontend trước, tại API chạy `npm run build` rồi `npm start`; Express phục vụ web/dist, API, media và WS cùng origin. Đặt APP_ORIGIN/HTTPS/WSS theo môi trường triển khai thực.
 
 ## Chạy frontend
 
@@ -15,13 +32,13 @@ Mở http://localhost:5174. Nhập tên tự chọn; `/rooms/chung` và `/rooms/
 
 Frontend proxy `/api`, `/media`, `/ws` đến `127.0.0.1:3002`, giữ Origin. Backend B cần `APP_ORIGIN=http://localhost:5174`, route và protocol theo mục 6–8 contract. WebSocket của browser luôn dùng host của trang, không hard-code localhost trên máy khách.
 
-Demo LAN: `npm run dev:lan`, mở `http://<IP-máy-chạy-web>:5174`; backend đặt APP_ORIGIN đúng URL đó và restart. Cấu hình firewall cho mạng nội bộ theo môi trường thực. API/kho vẫn loopback. Kiểm thử LAN còn chờ tích hợp runtime A.
+Demo LAN: `npm run dev:lan`, mở `http://<IP-máy-chạy-web>:5174`; backend đặt APP_ORIGIN đúng URL đó và restart. Cấu hình firewall cho mạng nội bộ theo môi trường thực. API/kho vẫn loopback. Kiểm thử LAN chưa được xác nhận trong lượt ghép này.
 
 Build: `npm run build`; output `web/dist/` để B phục vụ qua Express cùng HTTP/media/WS. `npm run preview` chỉ xem bundle tĩnh tại 4174, không thay backend/proxy tích hợp.
 
 ## Chạy kiểm thử backend
 
-Tại `block-12/api/`, chạy `npm ci`, `npm run build` và `npm test`. Bộ test chạy HTTP/WebSocket với service dữ liệu giả lập. Xem cấu hình mẫu và cách khởi động sau khi có runtime A trong [bàn giao B](docs/handoffs/B.md).
+Tại `block-12/api/`, chạy `npm ci`, `npm run db:generate`, `npm run build` và `npm test`. Test mặc định gồm HTTP/WebSocket với service dữ liệu giả lập và Sharp/staging, không dùng DB ambient. `npm run test:role-a` tự tạo PostgreSQL disposable cho các test transaction/history/ảnh; đặt `BLOCK12_A_WEED_EXE` thành đường dẫn binary SeaweedFS 4.55 để kiểm kho thật/restart. Đặt thêm `BLOCK12_AB_LIVE=1` để chạy live test qua composition HTTP/WS production của B trong cùng môi trường cô lập. Không đưa database.test.ts vào DB demo/shared. Xem [hướng dẫn kiểm thử A](api/tests/role-a/README.md).
 
 ## Kiểm thử
 
@@ -34,7 +51,7 @@ Playwright dùng Chrome đã cài (`channel=chrome`), tự mở/dừng Vite 5174
 
 `tests/mock.ts` chỉ được import bởi tests: HTTP + WS do Playwright intercept trong browser, dữ liệu giữ trong process test. **Kết quả này chứng minh hành vi frontend, không chứng minh DB transaction, sanitizer server, file decoder, room isolation phía server hay lưu bền vững.**
 
-Live smoke (không dùng mock) được cung cấp sẵn nhưng chỉ chạy khi A/B và môi trường test thật đã sẵn sàng:
+Live browser smoke (không dùng mock) cần backend và môi trường test thật đang chạy:
 
 ```powershell
 $env:BLOCK12_LIVE='1'

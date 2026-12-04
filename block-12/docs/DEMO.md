@@ -2,7 +2,7 @@
 
 ## Trạng thái
 
-Đã có phần HTTP/WebSocket của B và frontend của C. Demo này cần runtime A cùng PostgreSQL và SeaweedFS của Block 12. Video live và kiểm thử thủ công của nhóm còn chờ môi trường tích hợp.
+Đã ghép runtime A, HTTP/WebSocket B và frontend C. Demo cần PostgreSQL và SeaweedFS riêng cho Block 12 theo README. Kết quả tự động được ghi trong [báo cáo tích hợp](evidence/integration.md); video live và kiểm thử thủ công của nhóm vẫn cần thực hiện, không thay bằng output test.
 
 ## Chuẩn bị khi A/B sẵn sàng
 

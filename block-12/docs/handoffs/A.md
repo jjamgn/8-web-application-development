@@ -1,5 +1,7 @@
 # Handoff A — DB, message/history và image/storage
 
+**Cập nhật tích hợp 04/12/2026:** sau khi kéo B/C từ origin/main `03de39d1`, runtime tại `api/src/services/runtime.ts` đã nối đúng interface B, DTO/lỗi dùng registry contracts chung và scripts/lockfile backend đã được ghép. Báo cáo bên dưới là snapshot bàn giao A trước tích hợp; kết quả mới xem [báo cáo tích hợp](../evidence/integration.md). Bug A đổi số thành 004–006 để giữ BUG-001 của C và BUG-002 của B.
+
 Ngày: **04/12/2026** (Asia/Saigon). Nhánh: `codex/block12-a`; nền GitHub/main `80303d7`. Source A là working tree chưa commit tại thời điểm bàn giao; không có SHA triển khai riêng để viện dẫn. Tên thật người A chưa được cung cấp.
 
 ## Phạm vi đã triển khai

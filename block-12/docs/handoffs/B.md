@@ -1,5 +1,7 @@
 # Bàn giao Role B — Block 12
 
+**Cập nhật sau ghép A ngày 04/12/2026:** runtime `api/src/services/runtime.ts` đã có; package scripts DB/storage trỏ tới entrypoint A và lớp lỗi/DTO đã dùng contracts chung. Hướng dẫn bên dưới là snapshot bàn giao B ban đầu. Xem [README hiện hành](../../README.md) và [kết quả tích hợp](../evidence/integration.md).
+
 Triển khai trên nhánh `codex/block12-b`, từ contract đã duyệt tại `80303d7`. Bài giảng cung cấp yêu cầu; tên endpoint, schema và giới hạn sử dụng [contract nhóm](../../BLOCK12_CONTRACT.md).
 
 ## Phần đã triển khai

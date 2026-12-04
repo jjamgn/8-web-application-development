@@ -10,11 +10,12 @@
     "start": "node dist/api/src/server.js",
     "test": "node scripts/run-tests.mjs",
     "test:live": "tsx --test tests/live.integration.ts",
+    "test:role-a": "node tests/role-a/run-postgres.mjs",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:seed": "tsx --env-file-if-exists=.env prisma/seed.ts",
-    "storage:check": "tsx --env-file-if-exists=.env scripts/storage-check.ts",
-    "storage:cleanup": "tsx --env-file-if-exists=.env scripts/storage-cleanup.ts"
+    "db:seed": "node --import dotenv/config --import tsx prisma/run-seed.mts",
+    "storage:check": "node --import dotenv/config --import tsx scripts/role-a-storage-check.mts",
+    "storage:cleanup": "node --import dotenv/config --import tsx scripts/role-a-cleanup.mts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1178.0",
@@ -35,6 +36,7 @@
     "@types/sanitize-html": "2.16.2",
     "@types/supertest": "6.0.3",
     "@types/ws": "8.18.2",
+    "embedded-postgres": "17.12.0-beta.19",
     "prisma": "6.12.0",
     "supertest": "7.3.2",
     "tsx": "4.23.15",
