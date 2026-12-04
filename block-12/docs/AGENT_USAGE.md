@@ -8,3 +8,7 @@
 | 04/12/2026 | Hợp nhất và push main theo yêu cầu người dùng | Codex | Giữ B/C từ origin/main, runtime A→B, registry lỗi/DTO chung, scripts/lockfile/test runner và hướng dẫn chạy | Kết quả kiểm tra bản ghép ghi tại evidence/integration.md. Không dùng báo cáo mock để khẳng định production/LAN đã nghiệm thu. |
 
 Tài liệu contract do agent viết trong lượt trước theo quyết định của người dùng. Nhóm cần bổ sung tên người thật, phần đã tự đọc/sửa, lệnh/test độc lập và ngày xác nhận trước khi nộp. Kết quả kiểm thử ghi theo môi trường thực tế đã chạy.
+
+## Ghép B–C — 04/12/2026
+
+Codex theo yêu cầu người dùng: chuyển frontend sang DTO/limits/validation dùng chung B, mở Vite fs allow cho contracts; viết test harness `api/tests/bc-server.ts` và Playwright `chat.bc.spec.ts` qua server B thật với A giả lập. Đã chạy build B/C, 23 backend tests, 5 state tests, 13 frontend tests và 4 integration tests. Không thay runtime A/DB/storage, không tuyên bố live hoặc người thật đã tự rà soát; xem evidence/BC-integration.md.

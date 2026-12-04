@@ -16,7 +16,7 @@ $envFile = Join-Path $PSScriptRoot '.env'
 if (-not (Test-Path -LiteralPath $envFile)) { throw 'Copy .env.example to .env and configure separate Block 12 credentials.' }
 $settings = @{}
 foreach ($line in Get-Content -LiteralPath $envFile) {
-    if ($line -match '^([A-Z_]+)=(.*)$') { $settings[$Matches[1]] = $Matches[2].Trim().Trim('"').Trim("'") }
+    if ($line -match '^([A-Z_][A-Z0-9_]*)=(.*)$') { $settings[$Matches[1]] = $Matches[2].Trim().Trim('"').Trim("'") }
 }
 foreach ($key in @('S3_BUCKET', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY')) {
     if (-not $settings[$key] -or $settings[$key] -eq 'CHANGE_ME') { throw "Configure $key in the private .env file." }

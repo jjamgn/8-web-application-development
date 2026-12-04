@@ -57,3 +57,7 @@ Windows x64, Node `26.12.1`, npm `11.20.0`. Backend khai báo Node `>=22.12.0`; 
 `npm ci`, build và 23 kiểm thử backend đã qua. Kiểm thử HTTP/WS dùng kết nối loopback và service giả lập trong `api/tests/`. PostgreSQL, SeaweedFS, browser/Vite, LAN và demo chung đang ở trạng thái **NOT TESTED** cho lần bàn giao này. [Báo cáo kiểm thử B](../evidence/B-verification.md)
 
 Codex dựng source, test và tài liệu Role B ngày 04/12/2026. Lần đọc và kiểm thử độc lập của thành viên nhóm chưa được ghi nhận. [BUG-002](../bugs/BUG-002.md)
+
+## Bổ sung ghép B–C — 04/12/2026
+
+Frontend đã import DTO/LIMITS/validation từ contracts của B. Browser đã chạy qua HTTP/WS thật của B, proxy Vite và Express static build, gồm ba tab, sanitizer, upload image-only và media route; 4/4 integration tests đạt. Tầng A chỉ giả lập trong api/tests/bc-server.ts, không thêm fallback vào production. Xem [báo cáo B–C](../evidence/BC-integration.md). Runtime A vẫn theo interface trên, chưa cần thay đổi.

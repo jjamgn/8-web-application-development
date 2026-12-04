@@ -66,7 +66,7 @@ Live smoke ghi một tin thật vào phòng Chung; dùng DB test riêng. Không 
 - `web/src/chat.ts`: một connection/app, join trước history, buffer event, cursor BigInt, catch-up 50 tin/trang đến watermark, đối soát 15 giây, backoff, request correlation và retry giữ payload/UUID.
 - `state.ts`: merge canonical theo ID/seq/clientMessageId, chỉ tiến cursor qua khoảng liên tục; prefix cũ tải theo yêu cầu.
 - `Editor.tsx`: Quill 2.0.3, toolbar giới hạn, HTML semantic, Ctrl/Cmd+Enter, kiểm IME; draft theo phòng. RichContent render các node cho phép bằng React, không chèn draft HTML thô.
-- `protocol.ts`: wire types hiện dùng trong frontend. B đã cung cấp DTO và schema chung trong `contracts/` để dùng khi ghép hai phần.
+- `protocol.ts`: import/re-export DTO trực tiếp từ `contracts/` của B; dùng chung LIMITS, chuẩn hóa display name, nhận diện text có nghĩa và miền seq PostgreSQL. Không còn bản DTO riêng sao chép trong C.
 - File upload qua HTTP một JPEG/PNG <=5 MiB; backend vẫn phải kiểm file thực. Preview object URL được revoke khi gỡ/thay ảnh/thoát. Không gọi URL UNATTACHED để preview.
 
 Khi mất ack: trạng thái Chưa xác nhận, không tự retry. Thử gửi lại giữ nguyên nội dung/UUID; chỉ ack hợp lệ mới ghi Đã gửi. Lỗi rõ ràng cho sửa draft; bỏ theo dõi kết quả chưa rõ có cảnh báo trùng tin. Offline vẫn soạn; gửi khóa đến join/sync hoàn tất.
@@ -78,3 +78,7 @@ Frontend khóa React/react-dom 19.2.0 (MIT), Quill 2.0.3 (BSD-3-Clause), Vite 7.
 Môi trường thực kiểm tra: Windows, Node 26.13.0/npm 11.20.0, Chrome local. Tham khảo cấu hình Vite/tsconfig/Playwright và dòng phiên bản từ `block-11/web/` working copy; viết mới logic chat/UI/tests, không import runtime block cũ. HEAD repository lúc bắt đầu: `e6575184dbf1f2ce96e81c921c6f6ed38c9ee633`; các file Block 11/12 là working copy chưa commit, không coi SHA này là commit chứa chúng.
 
 Bằng chứng kiểm thử và phạm vi còn chờ được ghi trong [bàn giao B](docs/handoffs/B.md), [bàn giao C](docs/handoffs/C.md), [kết quả kiểm chứng B](docs/evidence/B-verification.md), [kết quả kiểm chứng C](docs/evidence/role-c/verification.md) và [khai báo coding agent](docs/AGENT_USAGE.md).
+
+## Ghép B–C khi chưa có A
+
+Đã dùng chung contracts và kiểm thử browser qua HTTP/WebSocket thật của B (không intercept), với tầng dữ liệu/ảnh A giả lập chỉ trong tests. Chạy `npm ci` ở api và web, sau đó tại web chạy `npm run test:e2e:bc`. Bộ test tự mở/dừng cổng 3002/5174/3003; các cổng phải trống. Không dùng harness làm ứng dụng thật hoặc minh chứng lưu bền vững. Xem [báo cáo B–C](docs/evidence/BC-integration.md).

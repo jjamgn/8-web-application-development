@@ -1,6 +1,7 @@
 import { ApiError, BODY_LIMIT, FRAME_LIMIT, api, bytes, isMessage, plainText } from './protocol';
 import type { HistoryData, ImageDto, MessageDto, RoomDto, RoomId, SendPayload } from './protocol';
 import { advance, hasGap, makeRoom, merge } from './state';
+import { LIMITS, isSeq } from '../../contracts/index';
 
 type Phase = 'connecting' | 'joining' | 'syncing' | 'connected' | 'offline' | 'error';
 type Pending = { resolve: (value: any) => void; reject: (error: Error) => void; timer: ReturnType<typeof setTimeout> };
@@ -133,7 +134,7 @@ export class ChatClient {
     const current = () => generation === this.generation && !this.stopped && !signal.aborted;
     const get = async (query = '') => {
       const data = await api<HistoryData>(`/api/rooms/${roomId}/messages${query}`, { signal });
-      if (data.roomId !== roomId || !/^(0|[1-9]\d*)$/.test(data.highWaterSeq) || !data.items.every(isMessage)) throw new Error('Lịch sử máy chủ không hợp lệ.');
+      if (data.roomId !== roomId || !isSeq(data.highWaterSeq) || !data.items.every(isMessage)) throw new Error('Lịch sử máy chủ không hợp lệ.');
       return data;
     };
     try {
@@ -195,7 +196,7 @@ export class ChatClient {
   async upload(roomId: RoomId, file: File) {
     const room = this.rooms[roomId]; if (room.uploading || room.attempt) return;
     room.uploadError = '';
-    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 5_242_880) {
+    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > LIMITS.imageBytes) {
       room.uploadError = 'Chọn một ảnh JPEG/PNG không quá 5 MiB.'; this.notify(); return;
     }
     room.uploading = true; this.notify();
